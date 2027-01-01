@@ -15,8 +15,10 @@ load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 
 
 def get_llm(provider: str | None = None, model: str | None = None):
-    provider = (provider or os.getenv("LLM_PROVIDER", "gemini")).strip().lower()
-    model_override = (model or os.getenv("LLM_MODEL", "")).strip()
+    default_provider = os.getenv("LLM_PROVIDER", "gemini").strip().lower()
+    provider = (provider or default_provider).strip().lower()
+    env_model = os.getenv("LLM_MODEL", "") if provider == default_provider else ""
+    model_override = (model or env_model).strip()
     if provider == "groq":
         from langchain_groq import ChatGroq
         if not os.getenv("GROQ_API_KEY", "").strip():
